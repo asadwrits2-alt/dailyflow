@@ -57,6 +57,11 @@ app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1d', setHeader
   if (p.endsWith('manifest.json')) res.setHeader('Cache-Control', 'no-cache');
 } }));
 
+/* ---------- health check (public, no auth, no DB writes) ---------- */
+app.get('/healthz', (req, res) => {
+  res.status(200).json({ status: 'ok', service: 'dailyflow' });
+});
+
 /* ---------- first-run: no users yet → setup page ---------- */
 const needsSetup = (req) => usersCount() === 0;
 app.use((req, res, next) => {

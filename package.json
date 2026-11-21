@@ -4,7 +4,7 @@
   "description": "DailyFlow - Personal & Jamia Daily Manager: tasks, schedule, reminders, notes, expenses, projects and reports in one app.",
   "main": "server.js",
   "engines": {
-    "node": ">=22.5.0"
+    "node": "24.x"
   },
   "scripts": {
     "start": "node server.js",
