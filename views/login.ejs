@@ -1,0 +1,38 @@
+<% const themeHint = 'light'; %>
+<%- include('partials/layout_top', { title: t('login'), pageTitle: 'login' }) %>
+
+<div class="auth-card">
+  <div class="auth-logo"><img src="/icons/icon-192.png" alt="DailyFlow"></div>
+  <h1 class="auth-title"><%= t('app_name') %></h1>
+  <p class="auth-sub"><%= t('app_tagline') %></p>
+
+  <% if (error) { %><div class="flash flash-error"><%= error %></div><% } %>
+  <% if (typeof notice !== 'undefined' && notice) { %><div class="flash flash-success"><%= notice %></div><% } %>
+
+  <form method="post" action="/login" class="stack">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <input type="hidden" name="next" value="<%= typeof next !== 'undefined' && next ? next : '/app' %>">
+    <label class="field">
+      <span class="field-label"><%= t('email') %></span>
+      <input type="email" name="email" value="<%= email %>" required autocomplete="email" autofocus>
+    </label>
+    <label class="field">
+      <span class="field-label"><%= t('password') %></span>
+      <input type="password" name="password" required autocomplete="current-password">
+    </label>
+    <button type="submit" class="btn btn-primary btn-block"><%= t('sign_in') %></button>
+  </form>
+
+  <div class="auth-links">
+    <a href="/forgot-password"><%= t('forgot_password') %></a>
+  </div>
+  <div class="auth-links">
+    <%= t('no_account') %> <a href="/register"><strong><%= t('create_account') %></strong></a>
+  </div>
+
+  <div class="auth-lang">
+    <a href="?lang=en">English</a> · <a href="?lang=ur">اردو</a>
+  </div>
+</div>
+
+<%- include('partials/layout_bottom') %>

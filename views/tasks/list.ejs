@@ -1,0 +1,87 @@
+<%- include('../partials/layout_top', { title: t('tasks'), pageTitle: 'nav_tasks' }) %>
+
+<div class="page-head">
+  <h1 class="page-title"><%= t('tasks') %></h1>
+  <a href="/tasks/new" class="btn btn-primary btn-sm"><%= t('add_task') %></a>
+</div>
+
+<!-- workspace tabs -->
+<div class="ws-tabs">
+  <% for (const w of ['all','personal','jamia']) { %>
+    <a class="ws-tab <%= ws === w ? 'active' : '' %>" href="/tasks?ws=<%= w %>&view=<%= view %>"><%= t(w) %></a>
+  <% } %>
+</div>
+
+<!-- view switcher: day / week / month / list -->
+<div class="seg">
+  <% for (const v of ['day','week','month','list']) { %>
+    <a class="seg-item <%= view === v ? 'active' : '' %>" href="/tasks?ws=<%= ws %>&view=<%= v %>"><%= t(v) %></a>
+  <% } %>
+</div>
+
+<!-- filters -->
+<form method="get" action="/tasks" class="filter-bar">
+  <input type="hidden" name="ws" value="<%= ws %>">
+  <input type="hidden" name="view" value="<%= view %>">
+  <input type="search" name="q" value="<%= q %>" placeholder="<%= t('search') %>…" class="filter-search">
+  <select name="status" class="filter-select">
+    <% for (const s of ['all','pending','in_progress','completed','overdue']) { %>
+      <option value="<%= s %>" <%= status === s ? 'selected' : '' %>><%= s === 'all' ? t('all') : s === 'in_progress' ? t('in_progress') : s === 'overdue' ? t('overdue_task') : t(s) %></option>
+    <% } %>
+  </select>
+  <select name="priority" class="filter-select">
+    <% for (const p of ['all','low','medium','high','urgent']) { %>
+      <option value="<%= p %>" <%= priority === p ? 'selected' : '' %>><%= p === 'all' ? t('all') : t(p) %></option>
+    <% } %>
+  </select>
+  <select name="category" class="filter-select">
+    <option value=""><%= t('category') %>: <%= t('all') %></option>
+    <% for (const c of categories) { %>
+      <option value="<%= c.id %>" <%= categoryId === c.id ? 'selected' : '' %>><%= c.name %></option>
+    <% } %>
+  </select>
+  <select name="sort" class="filter-select">
+    <option value="due" <%= sort === 'due' ? 'selected' : '' %>><%= t('due_date') %></option>
+    <option value="priority" <%= sort === 'priority' ? 'selected' : '' %>><%= t('priority') %></option>
+    <option value="created" <%= sort === 'created' ? 'selected' : '' %>><%= t('created_at') %></option>
+  </select>
+  <button class="btn btn-ghost btn-sm" type="submit"><%= t('apply') %></button>
+</form>
+
+<% if (view === 'day') { %>
+<div class="date-nav">
+  <a href="/tasks?ws=<%= ws %>&view=day&date=<%= addDaysSafe(refDate, -1) %>" class="icon-btn">‹</a>
+  <span class="date-nav-label"><%= fmtDate(refDate) %></span>
+  <a href="/tasks?ws=<%= ws %>&view=day&date=<%= addDaysSafe(refDate, 1) %>" class="icon-btn">›</a>
+</div>
+<% } else if (view === 'week') { %>
+<% const wstart = addDaysSafe(refDate, -((new Date(refDate + 'T00:00:00Z').getUTCDay() + 6) % 7)); %>
+<div class="date-nav">
+  <a href="/tasks?ws=<%= ws %>&view=week&date=<%= addDaysSafe(refDate, -7) %>" class="icon-btn">‹</a>
+  <span class="date-nav-label"><%= fmtDateShort(wstart) %> → <%= fmtDateShort(addDaysSafe(wstart, 6)) %></span>
+  <a href="/tasks?ws=<%= ws %>&view=week&date=<%= addDaysSafe(refDate, 7) %>" class="icon-btn">›</a>
+</div>
+<% } else if (view === 'month') { %>
+<div class="date-nav">
+  <a href="/tasks?ws=<%= ws %>&view=month&date=<%= addMonthsSafe(refDate, -1) %>" class="icon-btn">‹</a>
+  <span class="date-nav-label"><%= fmtMonth(refDate.slice(0, 7)) %></span>
+  <a href="/tasks?ws=<%= ws %>&view=month&date=<%= addMonthsSafe(refDate, 1) %>" class="icon-btn">›</a>
+</div>
+<% } %>
+
+<% if (tasks.length === 0) { %>
+  <div class="card"><p class="empty"><%= t('no_tasks') %></p></div>
+<% } else if (groups && (view === 'week' || view === 'month')) { %>
+  <% for (const [day, list] of [...groups.entries()].sort((a, b) => ((a[0] === 'none') - (b[0] === 'none')) || a[0].localeCompare(b[0]))) { %>
+    <section class="card">
+      <h2 class="card-title"><%= day === 'none' ? t('none') : fmtDate(day) %></h2>
+      <%- include('rows', { list, redirect: '/tasks?ws=' + ws + '&view=' + view }) %>
+    </section>
+  <% } %>
+<% } else { %>
+  <section class="card">
+    <%- include('rows', { list: tasks, redirect: '/tasks?ws=' + ws + '&view=' + view + '&sort=' + sort + '&status=' + status }) %>
+  </section>
+<% } %>
+
+<%- include('../partials/layout_bottom') %>

@@ -1,0 +1,102 @@
+<%- include('../partials/layout_top', { title: t('expenses'), pageTitle: 'nav_expenses' }) %>
+
+<div class="page-head">
+  <h1 class="page-title"><%= t('expenses') %></h1>
+  <a href="/expenses/new?ws=<%= ws %>" class="btn btn-primary btn-sm"><%= t('add_expense') %></a>
+</div>
+
+<div class="ws-tabs">
+  <% for (const w of ['personal','jamia']) { %>
+    <a class="ws-tab <%= ws === w ? 'active' : '' %>" href="/expenses?ws=<%= w %>"><%= t(w) %></a>
+  <% } %>
+</div>
+
+<!-- quick summaries -->
+<div class="stat-grid stat-grid-3">
+  <div class="stat-card stat-green">
+    <span class="stat-num"><%= fmtMoney(quick.today.income - quick.today.expense) %></span>
+    <span class="stat-label"><%= t('summary_today') %></span>
+  </div>
+  <div class="stat-card stat-amber">
+    <span class="stat-num"><%= fmtMoney(quick.week.income - quick.week.expense) %></span>
+    <span class="stat-label"><%= t('summary_week') %></span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-num"><%= fmtMoney(quick.month.income - quick.month.expense) %></span>
+    <span class="stat-label"><%= t('summary_month') %></span>
+  </div>
+</div>
+
+<!-- all-time totals for this workspace -->
+<div class="fin-strip">
+  <div class="fin-box"><span><%= t('total_income') %></span><strong class="fin-green"><%= fmtMoney(totals.income) %></strong></div>
+  <div class="fin-box"><span><%= t('total_expense') %></span><strong class="fin-red"><%= fmtMoney(totals.expense) %></strong></div>
+  <div class="fin-box"><span><%= t('balance') %></span><strong><%= fmtMoney(totals.balance) %></strong></div>
+  <div class="fin-box"><span><%= t('all_time') %></span><strong><%= fmtMoney((allTime.inc || 0) - (allTime.exp || 0)) %></strong></div>
+</div>
+
+<!-- category chart -->
+<% if (catChart.length > 0) { %>
+<section class="card">
+  <h2 class="card-title"><%= t('by_category') %></h2>
+  <div class="hbars">
+    <% const max = Math.max(...catChart.map(c => c.amount)); %>
+    <% for (const c of catChart) { %>
+      <div class="hbar-row">
+        <span class="hbar-name"><%= c.name %></span>
+        <div class="hbar-track"><div class="hbar" style="width: <%= Math.round(c.amount / max * 100) %>%; background: <%= c.color %>"></div></div>
+        <span class="hbar-val"><%= fmtMoney(c.amount) %></span>
+      </div>
+    <% } %>
+  </div>
+</section>
+<% } %>
+
+<!-- date filter -->
+<form method="get" action="/expenses" class="filter-bar">
+  <input type="hidden" name="ws" value="<%= ws %>">
+  <label class="filter-inline"><%= t('from') %> <input type="date" name="from" value="<%= from %>"></label>
+  <label class="filter-inline"><%= t('to') %> <input type="date" name="to" value="<%= to %>"></label>
+  <select name="type" class="filter-select">
+    <% for (const tp of ['all','income','expense']) { %>
+      <option value="<%= tp %>" <%= typeFilter === tp ? 'selected' : '' %>><%= tp === 'all' ? t('all') : t(tp) %></option>
+    <% } %>
+  </select>
+  <select name="category" class="filter-select">
+    <option value=""><%= t('category') %>: <%= t('all') %></option>
+    <% for (const c of categories.filter(c => c.workspace === ws)) { %>
+      <option value="<%= c.id %>" <%= categoryId === c.id ? 'selected' : '' %>><%= c.name %></option>
+    <% } %>
+  </select>
+  <button class="btn btn-ghost btn-sm" type="submit"><%= t('apply') %></button>
+  <a class="btn btn-ghost btn-sm" href="/expenses/export.csv?ws=<%= ws %>&from=<%= from %>&to=<%= to %>">⬇ CSV</a>
+</form>
+
+<section class="card">
+  <h2 class="card-title"><%= t('transactions') %></h2>
+  <% if (rows.length === 0) { %><p class="empty"><%= t('no_expenses') %></p><% } else { %>
+    <ul class="item-list">
+      <% for (const x of rows) { %>
+        <li class="item-row">
+          <span class="tx-dot <%= x.type === 'income' ? 'tx-in' : 'tx-out' %>"><%= x.type === 'income' ? '↓' : '↑' %></span>
+          <div class="item-main">
+            <span class="item-title"><%= x.title %></span>
+            <span class="item-meta"><%= fmtDateShort(x.date) %><% if (x.category_name) { %> · <%= x.category_name %><% } %> · <%= t(x.payment_method) %></span>
+          </div>
+          <strong class="<%= x.type === 'income' ? 'fin-green' : 'fin-red' %>">
+            <%= x.type === 'income' ? '+' : '−' %><%= fmtMoney(x.amount) %>
+          </strong>
+          <div class="item-actions">
+            <a class="icon-btn" href="/expenses/<%= x.id %>/edit" title="<%= t('edit') %>">✎</a>
+            <form method="post" action="/expenses/<%= x.id %>/delete" data-confirm="<%= t('confirm_delete') %>">
+              <input type="hidden" name="_csrf" value="<%= csrf %>">
+              <button class="icon-btn danger" type="submit" title="<%= t('delete') %>">✕</button>
+            </form>
+          </div>
+        </li>
+      <% } %>
+    </ul>
+  <% } %>
+</section>
+
+<%- include('../partials/layout_bottom') %>

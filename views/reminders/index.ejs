@@ -1,0 +1,52 @@
+<%- include('../partials/layout_top', { title: t('reminders'), pageTitle: 'nav_reminders' }) %>
+
+<div class="page-head">
+  <h1 class="page-title"><%= t('reminder_list') %></h1>
+</div>
+
+<div class="stat-grid stat-grid-4">
+  <div class="stat-card"><span class="stat-num"><%= counts.pending %></span><span class="stat-label"><%= t('pending') %></span></div>
+  <div class="stat-card stat-amber"><span class="stat-num"><%= counts.due %></span><span class="stat-label"><%= t('overdue') %></span></div>
+  <div class="stat-card stat-green"><span class="stat-num"><%= counts.done %></span><span class="stat-label"><%= t('done') %></span></div>
+  <div class="stat-card"><span class="stat-num"><%= counts.dismissed %></span><span class="stat-label"><%= t('dismissed') %></span></div>
+</div>
+
+<section class="card">
+  <h2 class="card-title"><%= t('reminders') %></h2>
+  <% if (reminders.length === 0) { %><p class="empty"><%= t('no_reminders') %></p><% } else { %>
+    <ul class="item-list">
+      <% for (const r of reminders) { %>
+        <li class="item-row">
+          <span class="bell <%= r.status === 'pending' && r.remind_at <= nowStamp ? 'bell-due' : '' %>">🔔</span>
+          <div class="item-main">
+            <span class="item-title <%= r.status !== 'pending' ? 'struck' : '' %>"><%= r.message || r.task_title || r.event_title %></span>
+            <span class="item-meta">
+              <%= r.remind_at.replace('T', ' · ') %>
+              <% if (r.task_title) { %> · <%= t('task') %><% } %>
+              <% if (r.event_title) { %> · <%= t('event') %><% } %>
+              <% if (r.status !== 'pending') { %> · <%= t(r.status) %><% } %>
+            </span>
+          </div>
+          <% if (r.status === 'pending') { %>
+            <div class="item-actions">
+              <form method="post" action="/reminders/<%= r.id %>/done">
+                <input type="hidden" name="_csrf" value="<%= csrf %>">
+                <button class="check" type="submit" title="<%= t('done') %>">✓</button>
+              </form>
+              <form method="post" action="/reminders/<%= r.id %>/dismiss">
+                <input type="hidden" name="_csrf" value="<%= csrf %>">
+                <button class="icon-btn danger" type="submit" title="<%= t('dismissed') %>">✕</button>
+              </form>
+            </div>
+          <% } %>
+        </li>
+      <% } %>
+    </ul>
+  <% } %>
+</section>
+
+<div class="card card-hint">
+  ℹ️ <%= t('notif_hint') %>
+</div>
+
+<%- include('../partials/layout_bottom') %>

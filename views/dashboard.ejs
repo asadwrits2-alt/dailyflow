@@ -1,0 +1,191 @@
+<%- include('partials/layout_top', { title: t('dashboard'), pageTitle: 'nav_dashboard' }) %>
+
+<div class="page-head">
+  <div>
+    <h1 class="page-title"><%= greeting %>, <%= user.name.split(' ')[0] %> 👋</h1>
+    <p class="page-sub"><%= weekday %>, <%= fmtDate(date) %></p>
+  </div>
+</div>
+
+<!-- workspace filter -->
+<div class="ws-tabs">
+  <% for (const w of ['all','personal','jamia']) { %>
+    <a class="ws-tab <%= ws === w ? 'active' : '' %>" href="/dashboard?ws=<%= w %>"><%= t(w) %></a>
+  <% } %>
+</div>
+
+<!-- quick actions -->
+<div class="quick-actions">
+  <a class="quick-action" href="/tasks/new"><span class="qa-icon qa-task">＋</span><%= t('quick_add_task') %></a>
+  <a class="quick-action" href="/expenses/new?ws=<%= ws === 'all' ? 'personal' : ws %>"><span class="qa-icon qa-expense">＋</span><%= t('quick_add_expense') %></a>
+  <a class="quick-action" href="/notes/new"><span class="qa-icon qa-note">＋</span><%= t('quick_add_note') %></a>
+</div>
+
+<!-- stat cards -->
+<div class="stat-grid">
+  <a href="/tasks?view=day" class="stat-card">
+    <span class="stat-num"><%= stats.total || 0 %></span>
+    <span class="stat-label"><%= t('todays_tasks') %></span>
+  </a>
+  <a href="/tasks?status=completed" class="stat-card stat-green">
+    <span class="stat-num"><%= stats.done || 0 %></span>
+    <span class="stat-label"><%= t('completed') %></span>
+  </a>
+  <a href="/tasks?status=pending" class="stat-card stat-amber">
+    <span class="stat-num"><%= stats.pending || 0 %></span>
+    <span class="stat-label"><%= t('pending') %></span>
+  </a>
+  <a href="/tasks?status=overdue" class="stat-card stat-red">
+    <span class="stat-num"><%= overdueAll || 0 %></span>
+    <span class="stat-label"><%= t('overdue') %></span>
+  </a>
+</div>
+
+<div class="grid-2">
+  <!-- weekly chart -->
+  <section class="card">
+    <h2 class="card-title"><%= t('weekly_completion') %></h2>
+    <div class="bar-chart">
+      <% const max = Math.max(1, ...chart.map(c => c.total)); %>
+      <% for (const c of chart) { %>
+        <div class="bar-col" title="<%= c.done %>/<%= c.total %>">
+          <div class="bar-stack">
+            <% if (c.total > 0) { %><div class="bar bar-total" style="height: <%= Math.round(c.total / max * 100) %>%"></div><% } %>
+            <% if (c.done > 0) { %><div class="bar bar-done" style="height: <%= Math.round(c.done / max * 100) %>%"></div><% } %>
+          </div>
+          <span class="bar-label"><%= t(c.label) %></span>
+        </div>
+      <% } %>
+    </div>
+  </section>
+
+  <!-- month finances -->
+  <section class="card">
+    <h2 class="card-title"><%= t('expenses') %> — <%= t('summary_month') %></h2>
+    <div class="fin-rows">
+      <div class="fin-row"><span><%= t('total_income') %></span><strong class="fin-green"><%= fmtMoney(expTotals.inc || 0) %></strong></div>
+      <div class="fin-row"><span><%= t('total_expense') %></span><strong class="fin-red"><%= fmtMoney(expTotals.exp || 0) %></strong></div>
+      <div class="fin-row fin-total"><span><%= t('balance') %></span><strong><%= fmtMoney((expTotals.inc || 0) - (expTotals.exp || 0)) %></strong></div>
+    </div>
+    <a href="/expenses?ws=<%= ws === 'all' ? 'personal' : ws %>" class="btn btn-ghost btn-sm card-more-btn"><%= t('view') %> →</a>
+  </section>
+</div>
+
+<div class="grid-2">
+  <!-- today's tasks -->
+  <section class="card">
+    <h2 class="card-title"><%= t('todays_tasks') %></h2>
+    <% if (todayTasks.length === 0) { %>
+      <p class="empty"><%= t('no_tasks') %></p>
+    <% } else { %>
+      <ul class="item-list">
+        <% for (const task of todayTasks) { %>
+          <li class="item-row">
+            <form method="post" action="/tasks/<%= task.id %>/complete">
+              <input type="hidden" name="_csrf" value="<%= csrf %>">
+              <input type="hidden" name="redirect" value="/dashboard?ws=<%= ws %>">
+              <button type="submit" class="check <%= task.status === 'completed' ? 'checked' : '' %>" title="<%= t('mark_complete') %>">✓</button>
+            </form>
+            <div class="item-main">
+              <span class="item-title <%= task.status === 'completed' ? 'struck' : '' %>"><%= task.title %></span>
+              <% if (task.category_name) { %><span class="tag" style="--tag: <%= task.category_color %>"><%= task.category_name %></span><% } %>
+            </div>
+            <% if (task.due_time) { %><span class="item-meta"><%= task.due_time %></span><% } %>
+            <span class="badge prio-<%= task.priority %>"><%= t(task.priority) %></span>
+          </li>
+        <% } %>
+      </ul>
+    <% } %>
+    <a href="/tasks?view=day" class="btn btn-ghost btn-sm card-more-btn"><%= t('view') %> →</a>
+  </section>
+
+  <!-- upcoming schedule -->
+  <section class="card">
+    <h2 class="card-title"><%= t('upcoming_schedule') %></h2>
+    <% if (upcoming.length === 0) { %>
+      <p class="empty"><%= t('no_events') %></p>
+    <% } else { %>
+      <ul class="item-list">
+        <% for (const ev of upcoming) { %>
+          <li class="item-row">
+            <span class="event-dot" style="--dot: <%= ev.category_color || '#6366f1' %>"></span>
+            <div class="item-main">
+              <span class="item-title"><%= ev.title %></span>
+              <% if (ev.occ_date !== date) { %><span class="item-meta"><%= fmtDateShort(ev.occ_date) %></span><% } %>
+            </div>
+            <span class="item-meta"><%= ev.start_time %></span>
+          </li>
+        <% } %>
+      </ul>
+    <% } %>
+    <a href="/schedule" class="btn btn-ghost btn-sm card-more-btn"><%= t('schedule') %> →</a>
+  </section>
+</div>
+
+<div class="grid-2">
+  <!-- reminders -->
+  <section class="card">
+    <h2 class="card-title"><%= t('todays_reminders') %></h2>
+    <% if (reminders.length === 0) { %>
+      <p class="empty"><%= t('no_reminders') %></p>
+    <% } else { %>
+      <ul class="item-list">
+        <% for (const r of reminders) { %>
+          <li class="item-row">
+            <span class="bell">🔔</span>
+            <div class="item-main">
+              <span class="item-title"><%= r.message || r.task_title || r.event_title %></span>
+              <span class="item-meta"><%= r.remind_at.replace('T', ' · ') %></span>
+            </div>
+            <form method="post" action="/reminders/<%= r.id %>/done">
+              <input type="hidden" name="_csrf" value="<%= csrf %>">
+              <input type="hidden" name="redirect" value="/dashboard?ws=<%= ws %>">
+              <button type="submit" class="check" title="<%= t('done') %>">✓</button>
+            </form>
+          </li>
+        <% } %>
+      </ul>
+    <% } %>
+    <a href="/reminders" class="btn btn-ghost btn-sm card-more-btn"><%= t('reminders') %> →</a>
+  </section>
+
+  <!-- recent notes + expenses -->
+  <section class="card">
+    <h2 class="card-title"><%= t('recent_notes') %></h2>
+    <% if (notes.length === 0) { %><p class="empty"><%= t('no_notes') %></p><% } else { %>
+      <ul class="item-list">
+        <% for (const n of notes) { %>
+          <li class="item-row">
+            <div class="item-main">
+              <span class="item-title"><%= n.title %></span>
+              <span class="tag ws-<%= n.workspace %>"><%= t(n.workspace) %></span>
+            </div>
+          </li>
+        <% } %>
+      </ul>
+    <% } %>
+    <a href="/notes" class="btn btn-ghost btn-sm card-more-btn"><%= t('notes') %> →</a>
+  </section>
+</div>
+
+<section class="card">
+  <h2 class="card-title"><%= t('recent_expenses') %></h2>
+  <% if (expenses.length === 0) { %><p class="empty"><%= t('no_expenses') %></p><% } else { %>
+    <ul class="item-list">
+      <% for (const x of expenses) { %>
+        <li class="item-row">
+          <div class="item-main">
+            <span class="item-title"><%= x.title %></span>
+            <span class="item-meta"><%= fmtDateShort(x.date) %> · <%= t(x.workspace) %></span>
+          </div>
+          <strong class="<%= x.type === 'income' ? 'fin-green' : 'fin-red' %>">
+            <%= x.type === 'income' ? '+' : '−' %><%= fmtMoney(x.amount) %>
+          </strong>
+        </li>
+      <% } %>
+    </ul>
+  <% } %>
+  <a href="/expenses" class="btn btn-ghost btn-sm card-more-btn"><%= t('expenses') %> →</a>
+</section>
+
+<%- include('partials/layout_bottom') %>

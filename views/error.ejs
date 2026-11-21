@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="<%= typeof lang !== 'undefined' ? lang : 'en' %>" dir="<%= typeof dir !== 'undefined' ? dir : 'ltr' %>">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DailyFlow</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="error-body">
+  <main class="main main-auth">
+    <div class="auth-card">
+      <div class="auth-logo"><img src="/icons/icon-192.png" alt="DailyFlow" onerror="this.style.display='none'"></div>
+      <h1 class="auth-title">DailyFlow</h1>
+      <p class="auth-sub"><%= message %></p>
+      <a href="/dashboard" class="btn btn-primary btn-block">← Dashboard</a>
+    </div>
+  </main>
+</body>
+</html>

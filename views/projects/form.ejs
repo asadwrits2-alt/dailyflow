@@ -1,0 +1,63 @@
+<%- include('../partials/layout_top', { title: project ? t('edit_project') : t('add_project'), pageTitle: 'nav_projects' }) %>
+
+<div class="page-head">
+  <h1 class="page-title"><%= project ? t('edit_project') : t('add_project') %></h1>
+  <a href="/projects" class="btn btn-ghost btn-sm">← <%= t('projects') %></a>
+</div>
+
+<% if (typeof error !== 'undefined' && error) { %><div class="flash flash-error"><%= error %></div><% } %>
+
+<form method="post" action="<%= project ? '/projects/' + project.id : '/projects' %>" class="card stack form-page">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <label class="field">
+    <span class="field-label"><%= t('project_name') %> *</span>
+    <input type="text" name="name" value="<%= values.name || '' %>" required maxlength="200">
+  </label>
+  <label class="field">
+    <span class="field-label"><%= t('description') %></span>
+    <textarea name="description" rows="3" maxlength="5000"><%= values.description || '' %></textarea>
+  </label>
+  <div class="field-row">
+    <label class="field">
+      <span class="field-label"><%= t('workspace') %></span>
+      <select name="workspace">
+        <% for (const w of ['personal','jamia']) { %>
+          <option value="<%= w %>" <%= (values.workspace || 'personal') === w ? 'selected' : '' %>><%= t(w) %></option>
+        <% } %>
+      </select>
+    </label>
+    <label class="field">
+      <span class="field-label"><%= t('status') %></span>
+      <select name="status">
+        <% for (const s of ['planning','active','on_hold','completed','cancelled']) { %>
+          <option value="<%= s %>" <%= (values.status || 'planning') === s ? 'selected' : '' %>><%= s === 'completed' ? t('completed_status') : t(s) %></option>
+        <% } %>
+      </select>
+    </label>
+  </div>
+  <div class="field-row">
+    <label class="field">
+      <span class="field-label"><%= t('start_date') %></span>
+      <input type="date" name="start_date" value="<%= (values.start_date || '').slice(0, 10) %>">
+    </label>
+    <label class="field">
+      <span class="field-label"><%= t('target_date') %></span>
+      <input type="date" name="target_date" value="<%= (values.target_date || '').slice(0, 10) %>">
+    </label>
+  </div>
+  <label class="field">
+    <span class="field-label"><%= t('progress') %> — <%= values.progress || 0 %>%</span>
+    <input type="range" name="progress" min="0" max="100" step="5" value="<%= values.progress || 0 %>"
+      oninput="this.closest('.field').querySelector('.field-label').childNodes[0].textContent = '<%= t('progress') %> — ' + this.value + '% '">
+  </label>
+  <button type="submit" class="btn btn-primary btn-block"><%= t('save') %></button>
+</form>
+
+<% if (project) { %>
+<form method="post" action="/projects/<%= project.id %>/delete" data-confirm="<%= t('confirm_delete') %>" class="form-page">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <button type="submit" class="btn btn-danger-outline btn-block"><%= t('delete') %> <%= t('projects') %></button>
+</form>
+<% } %>
+
+<%- include('../partials/layout_bottom') %>

@@ -1,0 +1,96 @@
+<%- include('../partials/layout_top', { title: t('schedule'), pageTitle: 'nav_schedule' }) %>
+
+<div class="page-head">
+  <h1 class="page-title"><%= t('schedule') %></h1>
+  <a href="/schedule/new" class="btn btn-primary btn-sm"><%= t('add_event') %></a>
+</div>
+
+<div class="ws-tabs">
+  <% for (const w of ['all','personal','jamia']) { %>
+    <a class="ws-tab <%= ws === w ? 'active' : '' %>" href="/schedule?ws=<%= w %>&view=<%= view %>"><%= t(w) %></a>
+  <% } %>
+</div>
+
+<div class="seg">
+  <% for (const v of ['day','week','month']) { %>
+    <a class="seg-item <%= view === v ? 'active' : '' %>" href="/schedule?ws=<%= ws %>&view=<%= v %>"><%= t(v) %></a>
+  <% } %>
+</div>
+
+<div class="date-nav">
+  <% const step = view === 'day' ? 1 : view === 'week' ? 7 : 0; %>
+  <% if (step > 0) { %>
+    <a class="icon-btn" href="/schedule?ws=<%= ws %>&view=<%= view %>&date=<%= addDaysSafe(refDate, -step) %>">‹</a>
+  <% } else { %>
+    <a class="icon-btn" href="/schedule?ws=<%= ws %>&view=month&date=<%= addMonthsSafe(refDate, -1) %>">‹</a>
+  <% } %>
+  <span class="date-nav-label">
+    <%= view === 'month' ? fmtMonth(refDate.slice(0,7)) : fmtDate(refDate) %>
+  </span>
+  <% if (step > 0) { %>
+    <a class="icon-btn" href="/schedule?ws=<%= ws %>&view=<%= view %>&date=<%= addDaysSafe(refDate, step) %>">›</a>
+  <% } else { %>
+    <a class="icon-btn" href="/schedule?ws=<%= ws %>&view=month&date=<%= addMonthsSafe(refDate, 1) %>">›</a>
+  <% } %>
+  <a class="icon-btn" href="/schedule?ws=<%= ws %>&view=<%= view %>" title="<%= t('today') %>">•</a>
+</div>
+
+<% if (view === 'month' && grid) { %>
+  <section class="card">
+    <div class="cal-grid">
+      <% for (const lbl of ['mon','tue','wed','thu','fri','sat','sun']) { %>
+        <div class="cal-head"><%= t(lbl) %></div>
+      <% } %>
+      <% for (const week of grid) { for (const cell of week) { %>
+        <div class="cal-cell <%= cell.inMonth ? '' : 'cal-out' %> <%= cell.isToday ? 'cal-today' : '' %>">
+          <a class="cal-day" href="/schedule?ws=<%= ws %>&view=day&date=<%= cell.date %>"><%= Number(cell.date.slice(8)) %></a>
+          <% for (const ev of cell.events.slice(0, 3)) { %>
+            <a class="cal-event" style="--dot: <%= ev.category_color || '#6366f1' %>" href="/schedule?ws=<%= ws %>&view=day&date=<%= cell.date %>">
+              <span class="cal-event-time"><%= ev.start_time %></span> <%= ev.title %>
+            </a>
+          <% } %>
+          <% if (cell.events.length > 3) { %><span class="cal-more">+<%= cell.events.length - 3 %></span><% } %>
+        </div>
+      <% } } %>
+    </div>
+  </section>
+<% } else { %>
+  <% if (view === 'week' && weekDays) { %>
+    <div class="week-tabs">
+      <% for (const d of weekDays) { %>
+        <a href="/schedule?ws=<%= ws %>&view=day&date=<%= d %>" class="week-tab"><%= Number(d.slice(8)) %></a>
+      <% } %>
+    </div>
+  <% } %>
+  <section class="card">
+    <% const dayEvents = events.filter(e => e.occ_date === refDate); %>
+    <% if (view === 'day') { %>
+      <% if (dayEvents.length === 0) { %><p class="empty"><%= t('no_events') %></p><% } else { %>
+        <%- include('rows', { list: dayEvents, redirect: '/schedule?ws=' + ws + '&view=' + view + '&date=' + refDate }) %>
+      <% } %>
+    <% } else { %>
+      <% if (events.length === 0) { %><p class="empty"><%= t('no_events') %></p><% } else { %>
+        <%- include('rows', { list: events, redirect: '/schedule?ws=' + ws + '&view=' + view }) %>
+      <% } %>
+    <% } %>
+  </section>
+<% } %>
+
+<section class="card">
+  <h2 class="card-title"><%= t('upcoming') %></h2>
+  <% if (upcoming.length === 0) { %><p class="empty"><%= t('no_events') %></p><% } else { %>
+    <ul class="item-list">
+      <% for (const ev of upcoming) { %>
+        <li class="item-row">
+          <span class="event-dot" style="--dot: <%= ev.category_color || '#6366f1' %>"></span>
+          <div class="item-main">
+            <span class="item-title"><%= ev.title %></span>
+            <span class="item-meta"><%= fmtDateShort(ev.occ_date) %> · <%= ev.start_time %><% if (ev.recurrence !== 'none') { %> · <%= t(ev.recurrence) %><% } %></span>
+          </div>
+        </li>
+      <% } %>
+    </ul>
+  <% } %>
+</section>
+
+<%- include('../partials/layout_bottom') %>

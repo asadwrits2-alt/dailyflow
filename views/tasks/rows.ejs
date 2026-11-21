@@ -1,0 +1,37 @@
+<ul class="item-list">
+  <% for (const task of list) { %>
+    <li class="item-row">
+      <form method="post" action="/tasks/<%= task.id %>/complete">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <input type="hidden" name="redirect" value="<%= redirect %>">
+        <button type="submit" class="check <%= task.status === 'completed' ? 'checked' : '' %>" title="<%= t('mark_complete') %>">✓</button>
+      </form>
+      <div class="item-main">
+        <span class="item-title <%= task.status === 'completed' ? 'struck' : '' %>"><%= task.title %></span>
+        <span class="item-meta">
+          <% if (task.due_date) { %><%= fmtDateShort(task.due_date) %><% if (task.due_time) { %> · <%= task.due_time %><% } %><% } %>
+          <% if (task.category_name) { %> · <span class="tag" style="--tag: <%= task.category_color %>"><%= task.category_name %></span><% } %>
+          <% if (task.project_name) { %> · <%= task.project_name %><% } %>
+        </span>
+      </div>
+      <% if (task.status === 'in_progress') { %><span class="badge badge-info"><%= t('in_progress') %></span><% } %>
+      <span class="badge prio-<%= task.priority %>"><%= t(task.priority) %></span>
+      <div class="item-actions">
+        <% if (task.status === 'pending') { %>
+          <form method="post" action="/tasks/<%= task.id %>/status">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <input type="hidden" name="status" value="in_progress">
+            <input type="hidden" name="redirect" value="<%= redirect %>">
+            <button class="icon-btn" type="submit" title="<%= t('start_progress') %>">▶</button>
+          </form>
+        <% } %>
+        <a class="icon-btn" href="/tasks/<%= task.id %>/edit" title="<%= t('edit') %>">✎</a>
+        <form method="post" action="/tasks/<%= task.id %>/delete" data-confirm="<%= t('confirm_delete') %>">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <input type="hidden" name="redirect" value="<%= redirect %>">
+          <button class="icon-btn danger" type="submit" title="<%= t('delete') %>">✕</button>
+        </form>
+      </div>
+    </li>
+  <% } %>
+</ul>

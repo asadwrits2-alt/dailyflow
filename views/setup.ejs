@@ -1,0 +1,33 @@
+<% const themeHint = 'light'; %>
+<%- include('partials/layout_top', { title: t('setup_title'), pageTitle: 'setup' }) %>
+
+<div class="auth-card">
+  <div class="auth-logo"><img src="/icons/icon-192.png" alt="DailyFlow"></div>
+  <h1 class="auth-title"><%= t('setup_title') %></h1>
+  <p class="auth-sub"><%= t('setup_hint') %></p>
+
+  <% if (error) { %><div class="flash flash-error"><%= error %></div><% } %>
+
+  <form method="post" action="/setup" class="stack">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label class="field">
+      <span class="field-label"><%= t('name') %></span>
+      <input type="text" name="name" value="<%= values.name %>" required maxlength="100" autocomplete="name">
+    </label>
+    <label class="field">
+      <span class="field-label"><%= t('email') %></span>
+      <input type="email" name="email" value="<%= values.email %>" required autocomplete="email">
+    </label>
+    <label class="field">
+      <span class="field-label"><%= t('password') %></span>
+      <input type="password" name="password" required minlength="8" autocomplete="new-password">
+    </label>
+    <label class="field">
+      <span class="field-label"><%= t('confirm_password') %></span>
+      <input type="password" name="confirm_password" required minlength="8" autocomplete="new-password">
+    </label>
+    <button type="submit" class="btn btn-primary btn-block"><%= t('create_account') %></button>
+  </form>
+</div>
+
+<%- include('partials/layout_bottom') %>

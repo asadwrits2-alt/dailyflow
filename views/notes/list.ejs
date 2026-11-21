@@ -1,0 +1,54 @@
+<%- include('../partials/layout_top', { title: t('notes'), pageTitle: 'nav_notes' }) %>
+
+<div class="page-head">
+  <h1 class="page-title"><%= t('notes') %></h1>
+  <a href="/notes/new" class="btn btn-primary btn-sm"><%= t('add_note') %></a>
+</div>
+
+<div class="ws-tabs">
+  <% for (const w of ['all','personal','jamia']) { %>
+    <a class="ws-tab <%= ws === w ? 'active' : '' %>" href="/notes?ws=<%= w %>"><%= t(w) %></a>
+  <% } %>
+</div>
+
+<form method="get" action="/notes" class="filter-bar">
+  <input type="hidden" name="ws" value="<%= ws %>">
+  <input type="search" name="q" value="<%= q %>" placeholder="<%= t('search') %>…" class="filter-search">
+  <button class="btn btn-ghost btn-sm" type="submit"><%= t('search') %></button>
+</form>
+
+<% if (notes.length === 0) { %>
+  <div class="card"><p class="empty"><%= t('no_notes') %></p></div>
+<% } else { %>
+  <div class="note-grid">
+    <% for (const n of notes) { %>
+      <article class="card note-card <%= n.pinned ? 'note-pinned' : '' %>">
+        <div class="note-head">
+          <% if (n.pinned) { %><span class="pin-indicator">📌</span><% } %>
+          <span class="tag ws-<%= n.workspace %>"><%= t(n.workspace) %></span>
+        </div>
+        <h3 class="note-title"><%= n.title %></h3>
+        <% if (n.content) { %><p class="note-content"><%= n.content.length > 180 ? n.content.slice(0, 180) + '…' : n.content %></p><% } %>
+        <% if (n.tags) { %>
+          <div class="note-tags">
+            <% for (const tag of n.tags.split(',')) { %><span class="chip"><%= tag.trim() %></span><% } %>
+          </div>
+        <% } %>
+        <span class="note-meta"><%= fmtDateShort(n.updated_at.slice(0, 10)) %><% if (n.category_name) { %> · <%= n.category_name %><% } %></span>
+        <div class="item-actions">
+          <form method="post" action="/notes/<%= n.id %>/pin">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <button class="icon-btn" type="submit" title="<%= n.pinned ? t('unpin') : t('pin') %>"><%= n.pinned ? '📌' : '📍' %></button>
+          </form>
+          <a class="icon-btn" href="/notes/<%= n.id %>/edit" title="<%= t('edit') %>">✎</a>
+          <form method="post" action="/notes/<%= n.id %>/delete" data-confirm="<%= t('confirm_delete') %>">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <button class="icon-btn danger" type="submit" title="<%= t('delete') %>">✕</button>
+          </form>
+        </div>
+      </article>
+    <% } %>
+  </div>
+<% } %>
+
+<%- include('../partials/layout_bottom') %>

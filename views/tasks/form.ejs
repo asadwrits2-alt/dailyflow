@@ -1,0 +1,101 @@
+<%- include('../partials/layout_top', { title: task ? t('edit_task') : t('add_task'), pageTitle: 'nav_tasks' }) %>
+
+<div class="page-head">
+  <h1 class="page-title"><%= task ? t('edit_task') : t('add_task') %></h1>
+  <a href="/tasks" class="btn btn-ghost btn-sm">← <%= t('tasks') %></a>
+</div>
+
+<% if (typeof error !== 'undefined' && error) { %><div class="flash flash-error"><%= error %></div><% } %>
+
+<form method="post" action="<%= task ? '/tasks/' + task.id : '/tasks' %>" class="card stack form-page">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <input type="hidden" name="redirect" value="/tasks">
+  <label class="field">
+    <span class="field-label"><%= t('title') %> *</span>
+    <input type="text" name="title" value="<%= values.title || '' %>" required maxlength="200">
+  </label>
+  <label class="field">
+    <span class="field-label"><%= t('description') %></span>
+    <textarea name="description" rows="3" maxlength="5000"><%= values.description || '' %></textarea>
+  </label>
+  <div class="field-row">
+    <label class="field">
+      <span class="field-label"><%= t('workspace') %></span>
+      <select name="workspace">
+        <% for (const w of ['personal','jamia']) { %>
+          <option value="<%= w %>" <%= (values.workspace || 'personal') === w ? 'selected' : '' %>><%= t(w) %></option>
+        <% } %>
+      </select>
+    </label>
+    <label class="field">
+      <span class="field-label"><%= t('category') %></span>
+      <select name="category_id">
+        <option value=""><%= t('none') %></option>
+        <% for (const c of categories) { %>
+          <option value="<%= c.id %>" <%= values.category_id == c.id ? 'selected' : '' %>><%= c.name %> (<%= t(c.workspace) %>)</option>
+        <% } %>
+      </select>
+    </label>
+  </div>
+  <div class="field-row">
+    <label class="field">
+      <span class="field-label"><%= t('priority') %></span>
+      <select name="priority">
+        <% for (const p of ['low','medium','high','urgent']) { %>
+          <option value="<%= p %>" <%= (values.priority || 'medium') === p ? 'selected' : '' %>><%= t(p) %></option>
+        <% } %>
+      </select>
+    </label>
+    <label class="field">
+      <span class="field-label"><%= t('status') %></span>
+      <select name="status">
+        <option value="pending" <%= (values.status || 'pending') === 'pending' ? 'selected' : '' %>><%= t('pending') %></option>
+        <option value="in_progress" <%= values.status === 'in_progress' ? 'selected' : '' %>><%= t('in_progress') %></option>
+        <option value="completed" <%= values.status === 'completed' ? 'selected' : '' %>><%= t('completed') %></option>
+      </select>
+    </label>
+  </div>
+  <div class="field-row">
+    <label class="field">
+      <span class="field-label"><%= t('due_date') %></span>
+      <input type="date" name="due_date" value="<%= values.due_date || '' %>">
+    </label>
+    <label class="field">
+      <span class="field-label"><%= t('due_time') %></span>
+      <input type="time" name="due_time" value="<%= values.due_time || '' %>">
+    </label>
+  </div>
+  <div class="field-row">
+    <label class="field">
+      <span class="field-label"><%= t('reminder') %> (<%= t('optional') %>)</span>
+      <input type="datetime-local" name="reminder_at" value="<%= values.reminder_at ? String(values.reminder_at).replace(' ', 'T').slice(0, 16) : '' %>">
+    </label>
+    <label class="field">
+      <span class="field-label"><%= t('recurrence') %></span>
+      <select name="recurrence">
+        <% for (const r of ['none','daily','weekly','monthly','yearly']) { %>
+          <option value="<%= r %>" <%= (values.recurrence || 'none') === r ? 'selected' : '' %>><%= t(r) %></option>
+        <% } %>
+      </select>
+    </label>
+  </div>
+  <label class="field">
+    <span class="field-label"><%= t('project') %> (<%= t('optional') %>)</span>
+    <select name="project_id">
+      <option value=""><%= t('none') %></option>
+      <% for (const p of projects) { %>
+        <option value="<%= p.id %>" <%= values.project_id == p.id ? 'selected' : '' %>><%= p.name %> (<%= t(p.workspace) %>)</option>
+      <% } %>
+    </select>
+  </label>
+  <button type="submit" class="btn btn-primary btn-block"><%= t('save') %></button>
+</form>
+
+<% if (task) { %>
+<form method="post" action="/tasks/<%= task.id %>/delete" data-confirm="<%= t('confirm_delete') %>" class="form-page">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <button type="submit" class="btn btn-danger-outline btn-block"><%= t('delete') %> <%= t('task') %></button>
+</form>
+<% } %>
+
+<%- include('../partials/layout_bottom') %>

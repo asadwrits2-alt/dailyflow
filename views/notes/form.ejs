@@ -1,0 +1,53 @@
+<%- include('../partials/layout_top', { title: note ? t('edit_note') : t('add_note'), pageTitle: 'nav_notes' }) %>
+
+<div class="page-head">
+  <h1 class="page-title"><%= note ? t('edit_note') : t('add_note') %></h1>
+  <a href="/notes" class="btn btn-ghost btn-sm">← <%= t('notes') %></a>
+</div>
+
+<% if (typeof error !== 'undefined' && error) { %><div class="flash flash-error"><%= error %></div><% } %>
+
+<form method="post" action="<%= note ? '/notes/' + note.id : '/notes' %>" class="card stack form-page">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <label class="field">
+    <span class="field-label"><%= t('title') %> *</span>
+    <input type="text" name="title" value="<%= values.title || '' %>" required maxlength="200">
+  </label>
+  <label class="field">
+    <span class="field-label"><%= t('content') %></span>
+    <textarea name="content" rows="8" maxlength="50000"><%= values.content || '' %></textarea>
+  </label>
+  <div class="field-row">
+    <label class="field">
+      <span class="field-label"><%= t('workspace') %></span>
+      <select name="workspace">
+        <% for (const w of ['personal','jamia']) { %>
+          <option value="<%= w %>" <%= (values.workspace || 'personal') === w ? 'selected' : '' %>><%= t(w) %></option>
+        <% } %>
+      </select>
+    </label>
+    <label class="field">
+      <span class="field-label"><%= t('category') %></span>
+      <select name="category_id">
+        <option value=""><%= t('none') %></option>
+        <% for (const c of categories) { %>
+          <option value="<%= c.id %>" <%= values.category_id == c.id ? 'selected' : '' %>><%= c.name %> (<%= t(c.workspace) %>)</option>
+        <% } %>
+      </select>
+    </label>
+  </div>
+  <label class="field">
+    <span class="field-label"><%= t('tags') %> <small>(<%= t('tags_hint') %>)</small></span>
+    <input type="text" name="tags" value="<%= values.tags || '' %>" placeholder="important, ideas, follow-up">
+  </label>
+  <button type="submit" class="btn btn-primary btn-block"><%= t('save') %></button>
+</form>
+
+<% if (note) { %>
+<form method="post" action="/notes/<%= note.id %>/delete" data-confirm="<%= t('confirm_delete') %>" class="form-page">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <button type="submit" class="btn btn-danger-outline btn-block"><%= t('delete') %> <%= t('notes') %></button>
+</form>
+<% } %>
+
+<%- include('../partials/layout_bottom') %>

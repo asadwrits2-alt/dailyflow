@@ -1,0 +1,46 @@
+<%- include('../partials/layout_top', { title: project.name, pageTitle: 'nav_projects' }) %>
+
+<div class="page-head">
+  <h1 class="page-title"><%= project.name %></h1>
+  <div>
+    <a href="/projects/<%= project.id %>/edit" class="btn btn-ghost btn-sm"><%= t('edit') %></a>
+    <a href="/projects" class="btn btn-ghost btn-sm">←</a>
+  </div>
+</div>
+
+<section class="card">
+  <div class="note-head">
+    <span class="tag ws-<%= project.workspace %>"><%= t(project.workspace) %></span>
+    <span class="badge status-<%= project.status %>"><%= t(project.status === 'completed' ? 'completed_status' : project.status) %></span>
+  </div>
+  <% if (project.description) { %><p class="note-content"><%= project.description %></p><% } %>
+  <div class="progress-row">
+    <div class="progress-track"><div class="progress-fill" style="width: <%= project.progress %>%"></div></div>
+    <span class="progress-num"><%= project.progress %>%</span>
+  </div>
+  <form method="post" action="/projects/<%= project.id %>/progress" class="progress-form">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <input type="range" name="progress" min="0" max="100" step="5" value="<%= project.progress %>">
+    <button class="btn btn-ghost btn-sm" type="submit"><%= t('save') %></button>
+  </form>
+  <div class="fin-rows">
+    <% if (project.start_date) { %><div class="fin-row"><span><%= t('start_date') %></span><strong><%= fmtDate(project.start_date) %></strong></div><% } %>
+    <% if (project.target_date) { %><div class="fin-row"><span><%= t('target_date') %></span><strong><%= fmtDate(project.target_date) %></strong></div><% } %>
+    <div class="fin-row"><span><%= t('related_tasks') %></span><strong><%= tasks.filter(t2 => t2.status === 'completed').length %> / <%= tasks.length %></strong></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2 class="card-title"><%= t('related_tasks') %></h2>
+  <a href="/tasks/new" class="btn btn-ghost btn-sm card-more-btn">+ <%= t('add_task') %></a>
+  <% if (tasks.length === 0) { %><p class="empty"><%= t('no_tasks') %></p><% } else { %>
+    <%- include('../tasks/rows', { list: tasks, redirect: '/projects/' + project.id }) %>
+  <% } %>
+</section>
+
+<form method="post" action="/projects/<%= project.id %>/delete" data-confirm="<%= t('confirm_delete') %> (<%= t('related_tasks') %> <%= t('none') %> <%= t('delete') %>?)">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <button type="submit" class="btn btn-danger-outline btn-block"><%= t('delete') %> <%= t('projects') %></button>
+</form>
+
+<%- include('../partials/layout_bottom') %>

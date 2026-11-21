@@ -1,0 +1,88 @@
+<%- include('../partials/layout_top', { title: event ? t('edit_event') : t('add_event'), pageTitle: 'nav_schedule' }) %>
+
+<div class="page-head">
+  <h1 class="page-title"><%= event ? t('edit_event') : t('add_event') %></h1>
+  <a href="/schedule" class="btn btn-ghost btn-sm">← <%= t('schedule') %></a>
+</div>
+
+<% if (typeof error !== 'undefined' && error) { %><div class="flash flash-error"><%= error %></div><% } %>
+
+<form method="post" action="<%= event ? '/schedule/' + event.id : '/schedule' %>" class="card stack form-page">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <label class="field">
+    <span class="field-label"><%= t('title') %> *</span>
+    <input type="text" name="title" value="<%= values.title || '' %>" required maxlength="200">
+  </label>
+  <label class="field">
+    <span class="field-label"><%= t('description') %></span>
+    <textarea name="description" rows="3" maxlength="5000"><%= values.description || '' %></textarea>
+  </label>
+  <div class="field-row">
+    <label class="field">
+      <span class="field-label"><%= t('workspace') %></span>
+      <select name="workspace">
+        <% for (const w of ['personal','jamia']) { %>
+          <option value="<%= w %>" <%= (values.workspace || 'personal') === w ? 'selected' : '' %>><%= t(w) %></option>
+        <% } %>
+      </select>
+    </label>
+    <label class="field">
+      <span class="field-label"><%= t('category') %></span>
+      <select name="category_id">
+        <option value=""><%= t('none') %></option>
+        <% for (const c of categories) { %>
+          <option value="<%= c.id %>" <%= values.category_id == c.id ? 'selected' : '' %>><%= c.name %> (<%= t(c.workspace) %>)</option>
+        <% } %>
+      </select>
+    </label>
+  </div>
+  <div class="field-row">
+    <label class="field">
+      <span class="field-label"><%= t('start_date') %> *</span>
+      <input type="date" name="start_date" value="<%= (values.start_date || '').slice(0, 10) %>" required>
+    </label>
+    <label class="field">
+      <span class="field-label"><%= t('start_time') %> *</span>
+      <input type="time" name="start_time" value="<%= (values.start_time || '').slice(0, 5) %>" required>
+    </label>
+  </div>
+  <div class="field-row">
+    <label class="field">
+      <span class="field-label"><%= t('end_date') %></span>
+      <input type="date" name="end_date" value="<%= (values.end_date || '').slice(0, 10) %>">
+    </label>
+    <label class="field">
+      <span class="field-label"><%= t('end_time') %></span>
+      <input type="time" name="end_time" value="<%= (values.end_time || '').slice(0, 5) %>">
+    </label>
+  </div>
+  <div class="field-row">
+    <label class="field">
+      <span class="field-label"><%= t('recurrence') %></span>
+      <select name="recurrence">
+        <% for (const r of ['none','daily','weekly','monthly','yearly']) { %>
+          <option value="<%= r %>" <%= (values.recurrence || 'none') === r ? 'selected' : '' %>><%= t(r) %></option>
+        <% } %>
+      </select>
+    </label>
+    <label class="field">
+      <span class="field-label"><%= t('reminder') %> (<%= t('optional') %>)</span>
+      <select name="reminder_minutes">
+        <option value=""><%= t('none') %></option>
+        <% for (const [mins, label] of [[10,'10 min'],[30,'30 min'],[60,'1 hour'],[120,'2 hours'],[1440,'1 day']]) { %>
+          <option value="<%= mins %>" <%= values.reminder_minutes == mins ? 'selected' : '' %>><%= label %> <%= label === '1 day' ? '' : '' %></option>
+        <% } %>
+      </select>
+    </label>
+  </div>
+  <button type="submit" class="btn btn-primary btn-block"><%= t('save') %></button>
+</form>
+
+<% if (event) { %>
+<form method="post" action="/schedule/<%= event.id %>/delete" data-confirm="<%= t('confirm_delete') %>" class="form-page">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <button type="submit" class="btn btn-danger-outline btn-block"><%= t('delete') %> <%= t('event') %></button>
+</form>
+<% } %>
+
+<%- include('../partials/layout_bottom') %>

@@ -1,0 +1,111 @@
+<%- include('../partials/layout_top', { title: t('reports'), pageTitle: 'nav_reports' }) %>
+
+<div class="page-head">
+  <h1 class="page-title"><%= t('reports') %></h1>
+  <a href="/reports/tasks.csv?from=<%= from %>&to=<%= to %>" class="btn btn-ghost btn-sm">⬇ CSV</a>
+</div>
+
+<form method="get" action="/reports" class="filter-bar">
+  <label class="filter-inline"><%= t('from') %> <input type="date" name="from" value="<%= from %>"></label>
+  <label class="filter-inline"><%= t('to') %> <input type="date" name="to" value="<%= to %>"></label>
+  <button class="btn btn-ghost btn-sm" type="submit"><%= t('apply') %></button>
+</form>
+
+<!-- weekly completion -->
+<section class="card">
+  <h2 class="card-title"><%= t('weekly_completion_report') %></h2>
+  <% if (weekly.length === 0) { %><p class="empty"><%= t('no_data') %></p><% } else { %>
+    <div class="hbars">
+      <% const max = Math.max(1, ...weekly.map(w => w.total)); %>
+      <% for (const w of weekly) { %>
+        <div class="hbar-row">
+          <span class="hbar-name"><%= fmtDateShort(w.week) %></span>
+          <div class="hbar-track"><div class="hbar" style="width: <%= Math.round(w.done / max * 100) %>%; background: #10b981"></div><div class="hbar hbar-ghost" style="width: <%= Math.round((w.total - w.done) / max * 100) %>%"></div></div>
+          <span class="hbar-val"><%= w.done %>/<%= w.total %></span>
+        </div>
+      <% } %>
+    </div>
+  <% } %>
+</section>
+
+<!-- workspace split -->
+<section class="card">
+  <h2 class="card-title"><%= t('daily_tasks') %> — <%= fmtDate(from) %> → <%= fmtDate(to) %></h2>
+  <% if (wsSplit.length === 0) { %><p class="empty"><%= t('no_data') %></p><% } else { %>
+    <div class="hbars">
+      <% for (const s of wsSplit) { %>
+        <div class="hbar-row">
+          <span class="hbar-name"><%= t(s.workspace) %></span>
+          <div class="hbar-track"><div class="hbar" style="width: <%= s.total ? Math.round(s.done / s.total * 100) : 0 %>%; background: <%= s.workspace === 'personal' ? '#0ea5e9' : '#ef4444' %>"></div></div>
+          <span class="hbar-val"><%= s.done || 0 %>/<%= s.total %></span>
+        </div>
+      <% } %>
+    </div>
+  <% } %>
+  <table class="data-table">
+    <thead><tr><th><%= t('date') %></th><th><%= t('todays_tasks') %></th><th><%= t('completed') %></th><th><%= t('pending') %></th></tr></thead>
+    <tbody>
+      <% for (const d of dailyTasks.slice(-14).reverse()) { %>
+        <tr><td><%= fmtDateShort(d.d) %></td><td><%= d.total %></td><td class="fin-green"><%= d.done %></td><td><%= d.pending %></td></tr>
+      <% } %>
+      <% if (dailyTasks.length === 0) { %><tr><td colspan="4" class="empty"><%= t('no_data') %></td></tr><% } %>
+    </tbody>
+  </table>
+</section>
+
+<!-- monthly productivity -->
+<section class="card">
+  <h2 class="card-title"><%= t('monthly_productivity') %></h2>
+  <div class="bar-chart">
+    <% const maxM = Math.max(1, ...monthly.map(m => m.total)); %>
+    <% for (const m of monthly) { %>
+      <div class="bar-col" title="<%= m.done %>/<%= m.total %>">
+        <div class="bar-stack">
+          <% if (m.total > 0) { %><div class="bar bar-total" style="height: <%= Math.round(m.total / maxM * 100) %>%"></div><% } %>
+          <% if (m.done > 0) { %><div class="bar bar-done" style="height: <%= Math.round(m.done / maxM * 100) %>%"></div><% } %>
+        </div>
+        <span class="bar-label"><%= m.month.slice(5) %></span>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<!-- expenses -->
+<section class="card">
+  <h2 class="card-title"><%= t('personal_expenses_rep') %> / <%= t('jamia_expenses_rep') %> (<%= fmtDateShort(from) %> → <%= fmtDateShort(to) %>)</h2>
+  <% if (expensesByWs.length === 0) { %><p class="empty"><%= t('no_data') %></p><% } else { %>
+    <table class="data-table">
+      <thead><tr><th><%= t('workspace') %></th><th><%= t('total_income') %></th><th><%= t('total_expense') %></th><th><%= t('balance') %></th></tr></thead>
+      <tbody>
+        <% for (const e of expensesByWs) { %>
+          <tr>
+            <td><%= t(e.workspace) %></td>
+            <td class="fin-green"><%= fmtMoney(e.inc || 0) %></td>
+            <td class="fin-red"><%= fmtMoney(e.exp || 0) %></td>
+            <td><strong><%= fmtMoney((e.inc || 0) - (e.exp || 0)) %></strong></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+    <a class="btn btn-ghost btn-sm card-more-btn" href="/expenses/export.csv?ws=personal&from=<%= from %>&to=<%= to %>">⬇ <%= t('personal') %> CSV</a>
+    <a class="btn btn-ghost btn-sm card-more-btn" href="/expenses/export.csv?ws=jamia&from=<%= from %>&to=<%= to %>">⬇ <%= t('jamia') %> CSV</a>
+  <% } %>
+</section>
+
+<!-- project progress -->
+<section class="card">
+  <h2 class="card-title"><%= t('project_progress') %></h2>
+  <% if (projects.length === 0) { %><p class="empty"><%= t('no_projects') %></p><% } else { %>
+    <div class="hbars">
+      <% for (const p of projects) { %>
+        <div class="hbar-row">
+          <span class="hbar-name"><%= p.name %> <small>(<%= t(p.workspace) %>)</small></span>
+          <div class="hbar-track"><div class="hbar" style="width: <%= p.progress %>%; background: #6366f1"></div></div>
+          <span class="hbar-val"><%= p.progress %>%</span>
+        </div>
+      <% } %>
+    </div>
+  <% } %>
+</section>
+
+<%- include('../partials/layout_bottom') %>

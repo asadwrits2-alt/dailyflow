@@ -1,0 +1,202 @@
+<%- include('../partials/layout_top', { title: t('settings'), pageTitle: 'nav_settings' }) %>
+
+<div class="page-head">
+  <h1 class="page-title"><%= t('settings') %></h1>
+</div>
+
+<div class="seg seg-scroll">
+  <% for (const tabName of [['profile','profile'],['preferences','preferences'],['notifications','notification_settings'],['categories','categories'],['backup','backup'],['data','data_export']]) { %>
+    <a class="seg-item <%= tab === tabName[0] ? 'active' : '' %>" href="/settings?tab=<%= tabName[0] %>"><%= t(tabName[1]) %></a>
+  <% } %>
+</div>
+
+<% if (tab === 'profile') { %>
+<section class="card stack">
+  <h2 class="card-title"><%= t('profile') %></h2>
+  <form method="post" action="/settings/profile" class="stack">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label class="field"><span class="field-label"><%= t('name') %></span>
+      <input type="text" name="name" value="<%= user.name %>" required maxlength="100"></label>
+    <label class="field"><span class="field-label"><%= t('email') %></span>
+      <input type="email" name="email" value="<%= user.email %>" required maxlength="200"></label>
+    <button class="btn btn-primary" type="submit"><%= t('save') %></button>
+  </form>
+  <hr class="hr">
+  <h2 class="card-title"><%= t('change_password') %></h2>
+  <form method="post" action="/settings/password" class="stack">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label class="field"><span class="field-label"><%= t('current_password') %></span>
+      <input type="password" name="current_password" required autocomplete="current-password"></label>
+    <label class="field"><span class="field-label"><%= t('new_password') %></span>
+      <input type="password" name="new_password" required minlength="8" autocomplete="new-password"></label>
+    <label class="field"><span class="field-label"><%= t('confirm_password') %></span>
+      <input type="password" name="confirm_password" required minlength="8" autocomplete="new-password"></label>
+    <button class="btn btn-primary" type="submit"><%= t('change_password') %></button>
+  </form>
+</section>
+<% } %>
+
+<% if (tab === 'preferences') { %>
+<section class="card">
+  <h2 class="card-title"><%= t('preferences') %></h2>
+  <form method="post" action="/settings/preferences" class="stack">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="field-row">
+      <label class="field"><span class="field-label"><%= t('language') %></span>
+        <select name="language">
+          <option value="en" <%= user.language === 'en' ? 'selected' : '' %>>English</option>
+          <option value="ur" <%= user.language === 'ur' ? 'selected' : '' %>>اردو</option>
+        </select></label>
+      <label class="field"><span class="field-label"><%= t('theme') %></span>
+        <select name="theme">
+          <option value="light" <%= user.theme === 'light' ? 'selected' : '' %>><%= t('light') %></option>
+          <option value="dark" <%= user.theme === 'dark' ? 'selected' : '' %>><%= t('dark') %></option>
+        </select></label>
+    </div>
+    <div class="field-row">
+      <label class="field"><span class="field-label"><%= t('default_currency') %></span>
+        <select name="currency">
+          <% for (const cur of ['PKR','USD','EUR','GBP','SAR','AED','INR','BDT']) { %>
+            <option value="<%= cur %>" <%= user.currency === cur ? 'selected' : '' %>><%= cur %></option>
+          <% } %>
+        </select></label>
+      <label class="field"><span class="field-label"><%= t('timezone') %></span>
+        <select name="timezone">
+          <% for (const tz of ['Asia/Karachi','Asia/Dubai','Asia/Riyadh','Asia/Kolkata','Asia/Dhaka','Europe/London','America/New_York','UTC']) { %>
+            <option value="<%= tz %>" <%= user.timezone === tz ? 'selected' : '' %>><%= tz %></option>
+          <% } %>
+        </select></label>
+    </div>
+    <button class="btn btn-primary" type="submit"><%= t('save') %></button>
+  </form>
+</section>
+<% } %>
+
+<% if (tab === 'notifications') { %>
+<section class="card stack">
+  <h2 class="card-title"><%= t('notification_settings') %></h2>
+  <form method="post" action="/settings/notifications" class="stack">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label class="switch-row">
+      <span><%= t('enable_notifications') %></span>
+      <input type="checkbox" name="notif_enabled" <%= user.notif_enabled ? 'checked' : '' %> onchange="DF.requestNotificationPermission(this.checked)">
+    </label>
+    <button class="btn btn-primary" type="submit"><%= t('save') %></button>
+  </form>
+  <div class="card-hint">ℹ️ <%= t('notif_hint') %></div>
+</section>
+<% } %>
+
+<% if (tab === 'categories') { %>
+<section class="card stack">
+  <h2 class="card-title"><%= t('add_category') %></h2>
+  <form method="post" action="/settings/categories" class="stack">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="field-row">
+      <label class="field"><span class="field-label"><%= t('name') %></span>
+        <input type="text" name="name" required maxlength="60"></label>
+      <label class="field"><span class="field-label"><%= t('type') %></span>
+        <select name="module">
+          <option value="task"><%= t('tasks') %></option>
+          <option value="event"><%= t('events') %></option>
+          <option value="note"><%= t('notes') %></option>
+          <option value="expense"><%= t('expenses') %></option>
+        </select></label>
+    </div>
+    <div class="field-row">
+      <label class="field"><span class="field-label"><%= t('workspace') %></span>
+        <select name="workspace">
+          <option value="personal"><%= t('personal') %></option>
+          <option value="jamia"><%= t('jamia') %></option>
+        </select></label>
+      <label class="field"><span class="field-label"><%= t('theme') %></span>
+        <input type="color" name="color" value="#6366f1"></label>
+    </div>
+    <button class="btn btn-primary" type="submit"><%= t('add_category') %></button>
+  </form>
+</section>
+
+<section class="card">
+  <h2 class="card-title"><%= t('categories') %></h2>
+  <ul class="item-list">
+    <% for (const c of categories) { %>
+      <li class="item-row">
+        <span class="event-dot" style="--dot: <%= c.color %>"></span>
+        <div class="item-main">
+          <span class="item-title"><%= c.name %></span>
+          <span class="item-meta"><%= c.module %> · <%= t(c.workspace) %></span>
+        </div>
+        <form method="post" action="/settings/categories/<%= c.id %>/delete" data-confirm="<%= t('confirm_delete') %> (<%= t('records') %> <%= t('none') %>...)">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <button class="icon-btn danger" type="submit">✕</button>
+        </form>
+      </li>
+    <% } %>
+  </ul>
+</section>
+<% } %>
+
+<% if (tab === 'backup') { %>
+<section class="card stack">
+  <h2 class="card-title"><%= t('backup') %></h2>
+  <form method="post" action="/settings/backup/create">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <button class="btn btn-primary" type="submit"><%= t('create_backup') %></button>
+  </form>
+  <form method="post" action="/settings/backup/auto" class="switch-row switch-form">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label class="switch-row"><span><%= t('auto_backup') %></span>
+      <input type="checkbox" name="auto_backup" <%= appSettings.auto_backup === 'on' ? 'checked' : '' %>></label>
+    <button class="btn btn-ghost btn-sm" type="submit"><%= t('save') %></button>
+  </form>
+</section>
+
+<section class="card">
+  <h2 class="card-title"><%= t('backups') %></h2>
+  <% if (backups.length === 0) { %><p class="empty"><%= t('no_data') %></p><% } else { %>
+    <ul class="item-list">
+      <% for (const b of backups) { %>
+        <li class="item-row">
+          <span class="bell">💾</span>
+          <div class="item-main">
+            <span class="item-title"><%= b.file %></span>
+            <span class="item-meta"><%= (b.size / 1024).toFixed(0) %> KB · <%= new Date(b.created).toISOString().slice(0, 16).replace('T', ' ') %></span>
+          </div>
+          <div class="item-actions">
+            <a class="btn btn-ghost btn-sm" href="/settings/backup/download/<%= b.file %>"><%= t('download') %></a>
+          </div>
+        </li>
+      <% } %>
+    </ul>
+  <% } %>
+</section>
+
+<section class="card stack">
+  <h2 class="card-title"><%= t('restore') %></h2>
+  <div class="card-hint">⚠️ <%= t('restore_confirm') %></div>
+  <form method="post" action="/settings/backup/restore" class="stack">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label class="field"><span class="field-label"><%= t('backups') %></span>
+      <select name="backup_file">
+        <% for (const b of backups) { %><option value="<%= b.file %>"><%= b.file %></option><% } %>
+      </select></label>
+    <label class="field"><span class="field-label"><%= t('confirm_password') %>: <%= t('restore_confirm') %></span>
+      <input type="text" name="confirm" placeholder="RESTORE" autocomplete="off"></label>
+    <button class="btn btn-danger" type="submit"><%= t('restore') %></button>
+  </form>
+</section>
+<% } %>
+
+<% if (tab === 'data') { %>
+<section class="card stack">
+  <h2 class="card-title"><%= t('data_export') %></h2>
+  <div class="quick-actions">
+    <a class="btn btn-ghost" href="/settings/export/tasks.csv">⬇ <%= t('tasks') %> CSV</a>
+    <a class="btn btn-ghost" href="/settings/export/notes.csv">⬇ <%= t('notes') %> CSV</a>
+    <a class="btn btn-ghost" href="/settings/export/expenses.csv">⬇ <%= t('expenses') %> CSV</a>
+    <a class="btn btn-ghost" href="/settings/export/projects.csv">⬇ <%= t('projects') %> CSV</a>
+  </div>
+</section>
+<% } %>
+
+<%- include('../partials/layout_bottom') %>

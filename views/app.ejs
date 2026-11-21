@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#4f46e5">
+  <title>DailyFlow</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/shell.css">
+  <script>
+    // apply saved preferences before paint
+    try {
+      var saved = localStorage.getItem('df-theme');
+      if (saved) document.documentElement.setAttribute('data-theme', saved);
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <!-- App shell: no user data is rendered server-side (safe to cache for offline).
+       All data comes from IndexedDB after boot. -->
+  <aside class="sidebar" id="spa-sidebar" hidden>
+    <div class="sidebar-brand">
+      <img src="/icons/icon-192.png" alt="" class="brand-icon">
+      <span class="brand-name">DailyFlow</span>
+    </div>
+    <nav class="sidebar-nav" id="spa-nav"></nav>
+    <div class="sidebar-footer">
+      <span class="user-chip" id="spa-username"></span>
+      <a href="#" id="spa-logout" class="btn btn-ghost btn-sm btn-block">Logout</a>
+    </div>
+  </aside>
+  <div class="topbar">
+    <div class="topbar-title" id="spa-title">DailyFlow</div>
+    <span class="net-pill" id="spa-net"><span class="net-dot"></span><span id="spa-net-label">…</span></span>
+    <button class="icon-btn theme-toggle" id="spa-theme" aria-label="Theme">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4l1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+    <button class="icon-btn sidebar-toggle" id="spa-menu" aria-label="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+  <main class="main" id="spa-main"></main>
+
+  <nav class="bottomnav" id="spa-bottomnav" hidden></nav>
+
+  <div class="more-sheet" id="spa-sheet" hidden>
+    <div class="more-sheet-backdrop" onclick="SPA.toggleSheet()"></div>
+    <div class="more-sheet-panel" id="spa-sheet-items"></div>
+  </div>
+
+  <div id="spa-toast"></div>
+  <div id="spa-confirm" hidden>
+    <div class="more-sheet-backdrop" onclick="SPA.resolveConfirm(false)"></div>
+    <div class="modal-card">
+      <p id="spa-confirm-text"></p>
+      <div class="confirm-actions">
+        <button class="btn btn-ghost" onclick="SPA.resolveConfirm(false)">Cancel</button>
+        <button class="btn btn-danger" onclick="SPA.resolveConfirm(true)">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/shell/i18n.js"></script>
+  <script src="/js/shell/idb.js"></script>
+  <script src="/js/shell/ui.js"></script>
+  <script src="/js/shell/index.js"></script>
+</body>
+</html>

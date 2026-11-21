@@ -1,0 +1,40 @@
+<%- include('../partials/layout_top', { title: t('projects'), pageTitle: 'nav_projects' }) %>
+
+<div class="page-head">
+  <h1 class="page-title"><%= t('projects') %></h1>
+  <a href="/projects/new" class="btn btn-primary btn-sm"><%= t('add_project') %></a>
+</div>
+
+<div class="ws-tabs">
+  <% for (const w of ['all','personal','jamia']) { %>
+    <a class="ws-tab <%= ws === w ? 'active' : '' %>" href="/projects?ws=<%= w %>"><%= t(w) %></a>
+  <% } %>
+</div>
+
+<% if (projects.length === 0) { %>
+  <div class="card"><p class="empty"><%= t('no_projects') %></p></div>
+<% } else { %>
+  <div class="note-grid">
+    <% for (const p of projects) { %>
+      <a href="/projects/<%= p.id %>" class="card project-card">
+        <div class="note-head">
+          <span class="tag ws-<%= p.workspace %>"><%= t(p.workspace) %></span>
+          <span class="badge status-<%= p.status %>"><%= t(p.status === 'completed' ? 'completed_status' : p.status) %></span>
+        </div>
+        <h3 class="note-title"><%= p.name %></h3>
+        <% if (p.description) { %><p class="note-content"><%= p.description.length > 120 ? p.description.slice(0, 120) + '…' : p.description %></p><% } %>
+        <div class="progress-row">
+          <div class="progress-track"><div class="progress-fill" style="width: <%= p.progress %>%"></div></div>
+          <span class="progress-num"><%= p.progress %>%</span>
+        </div>
+        <span class="note-meta">
+          <%= p.task_count %> <%= t('tasks') %>
+          <% if (p.start_date) { %> · <%= fmtDateShort(p.start_date) %><% } %>
+          <% if (p.target_date) { %> → <%= fmtDateShort(p.target_date) %><% } %>
+        </span>
+      </a>
+    <% } %>
+  </div>
+<% } %>
+
+<%- include('../partials/layout_bottom') %>

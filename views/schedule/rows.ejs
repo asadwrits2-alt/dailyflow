@@ -1,0 +1,23 @@
+<ul class="item-list">
+  <% for (const ev of list) { %>
+    <li class="item-row">
+      <span class="event-dot" style="--dot: <%= ev.category_color || '#6366f1' %>"></span>
+      <div class="item-main">
+        <span class="item-title"><%= ev.title %></span>
+        <span class="item-meta">
+          <% if (ev.occ_date !== undefined) { %><%= fmtDateShort(ev.occ_date) %> · <% } %>
+          <%= ev.start_time %><% if (ev.end_time && ev.end_time !== ev.start_time) { %>–<%= ev.end_time %><% } %>
+          <% if (ev.recurrence !== 'none') { %> · 🔁 <%= t(ev.recurrence) %><% } %>
+          <% if (ev.category_name) { %> · <%= ev.category_name %><% } %>
+        </span>
+      </div>
+      <div class="item-actions">
+        <a class="icon-btn" href="/schedule/<%= ev.id %>/edit" title="<%= t('edit') %>">✎</a>
+        <form method="post" action="/schedule/<%= ev.id %>/delete" data-confirm="<%= t('confirm_delete') %>">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <button class="icon-btn danger" type="submit" title="<%= t('delete') %>">✕</button>
+        </form>
+      </div>
+    </li>
+  <% } %>
+</ul>
